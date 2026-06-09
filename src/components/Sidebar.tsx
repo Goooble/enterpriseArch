@@ -13,6 +13,7 @@ import {
   AlertCircle,
   ChevronDown,
   ChevronRight,
+  ChevronLeft,
   Folder,
   FolderOpen,
   Tag
@@ -78,7 +79,8 @@ const Sidebar = () => {
     customBlueprints = [],
     addCustomBlueprint,
     deleteCustomBlueprint,
-    globalVariables
+    globalVariables,
+    setLeftCollapsed
   } = useStore();
 
   const [blockName, setBlockName] = React.useState('');
@@ -272,7 +274,19 @@ const Sidebar = () => {
       {/* Blueprint Picker */}
       <div className="flex-1 overflow-y-auto">
         <div className="p-5">
-          <h2 className="text-sm font-black uppercase mb-4 tracking-widest text-[#0003a4]">Building Blocks</h2>
+          <div className="flex items-center justify-between mb-4">
+            <h2 className="text-sm font-black uppercase tracking-widest text-[#0003a4]">Building Blocks</h2>
+            {setLeftCollapsed && (
+              <button
+                type="button"
+                onClick={() => setLeftCollapsed(true)}
+                className="p-1.5 hover:bg-blue-50 text-gray-500 hover:text-blue-700 rounded-lg transition-colors border border-gray-150 hover:border-blue-200 cursor-pointer flex items-center justify-center bg-gray-50/50"
+                title="Collapse Sidebar"
+              >
+                <ChevronLeft size={13} className="stroke-[3]" />
+              </button>
+            )}
+          </div>
           <div className="grid grid-cols-1 gap-2">
             {blueprintNodes.map((node) => (
               <div

@@ -20,6 +20,7 @@ import {
   Monitor, 
   Activity, 
   ChevronRight,
+  ChevronLeft,
   X,
   Copy,
   Download,
@@ -28,6 +29,7 @@ import {
   Sparkles
 } from 'lucide-react';
 
+import { cn } from './lib/utils';
 import { useStore } from './store/useStore';
 import ServiceNode from './components/canvas/ServiceNode';
 import Sidebar from './components/Sidebar';
@@ -73,7 +75,11 @@ export default function App() {
     workflowName,
     workflowDoc,
     globalVariables,
-    globalEdgeType
+    globalEdgeType,
+    leftCollapsed = false,
+    rightCollapsed = false,
+    setLeftCollapsed,
+    setRightCollapsed
   } = useStore();
 
   const edgeOptions = React.useMemo(() => ({
@@ -92,6 +98,13 @@ export default function App() {
   const [isExportOpen, setIsExportOpen] = React.useState(false);
   const [copied, setCopied] = React.useState(false);
   const [activeTab, setActiveTab] = React.useState<'markdown' | 'visual'>('markdown');
+
+  const centerColSpan = useMemo(() => {
+    if (leftCollapsed && rightCollapsed) return 'col-span-10';
+    if (leftCollapsed) return 'col-span-8';
+    if (rightCollapsed) return 'col-span-8';
+    return 'col-span-6';
+  }, [leftCollapsed, rightCollapsed]);
 
   const { screenToFlowPosition } = useReactFlow();
 
@@ -284,14 +297,32 @@ export default function App() {
       </header>
 
       {/* Main Layout Grid */}
-      <main className="flex-1 p-4 grid grid-cols-12 grid-rows-6 gap-4 overflow-hidden">
+      <main className="flex-1 p-4 grid grid-cols-12 grid-rows-6 gap-4 overflow-hidden relative">
         {/* Pattern Registry (Left) */}
-        <div className="col-span-3 row-span-6 rounded-2xl flex flex-col overflow-hidden">
-          <Sidebar />
-        </div>
+        {leftCollapsed ? (
+          <div 
+            onClick={() => setLeftCollapsed(false)}
+            className="col-span-1 row-span-6 border-2 border-dashed border-gray-300 hover:border-blue-500 hover:bg-blue-50/10 bg-gray-50/50 rounded-2xl flex flex-col items-center justify-center cursor-pointer transition-all duration-200 group gap-4 py-8"
+            title="Expand Building Blocks Sidebar"
+          >
+            <div className="p-2 bg-white border-2 border-gray-900 rounded-xl shadow-[2px_2px_0px_0px_rgba(0,0,0,1)] text-[#0003a4] group-hover:scale-105 transition-transform flex items-center justify-center">
+              <ChevronRight size={13} strokeWidth={3} />
+            </div>
+            <span className="[writing-mode:vertical-lr] rotate-180 text-[10px] font-black uppercase tracking-widest text-gray-400 group-hover:text-blue-700 transition-colors select-none">
+              Building Blocks
+            </span>
+          </div>
+        ) : (
+          <div className="col-span-3 row-span-6 rounded-2xl flex flex-col overflow-hidden transition-all duration-300">
+            <Sidebar />
+          </div>
+        )}
 
         {/* Simulation Canvas (Center) */}
-        <div className="col-span-6 row-span-6 bg-white border-2 border-gray-900 rounded-2xl relative shadow-[4px_4px_0px_0px_rgba(0,0,0,1)] bg-[radial-gradient(#e5e7eb_1px,transparent_1px)] [background-size:20px_20px] overflow-hidden">
+        <div className={cn(
+          "row-span-6 bg-white border-2 border-gray-900 rounded-2xl relative shadow-[4px_4px_0px_0px_rgba(0,0,0,1)] bg-[radial-gradient(#e5e7eb_1px,transparent_1px)] [background-size:20px_20px] overflow-hidden transition-all duration-300",
+          centerColSpan
+        )}>
           <ReactFlow
             nodes={nodes}
             edges={edges}
@@ -315,9 +346,24 @@ export default function App() {
         </div>
 
         {/* Node Inspector (Right) */}
-        <div className="col-span-3 row-span-6 rounded-2xl flex flex-col overflow-hidden shadow-[4px_4px_0px_0px_rgba(0,0,0,1)]">
-          <Inspector />
-        </div>
+        {rightCollapsed ? (
+          <div 
+            onClick={() => setRightCollapsed(false)}
+            className="col-span-1 row-span-6 border-2 border-dashed border-gray-300 hover:border-indigo-500 hover:bg-indigo-50/10 bg-gray-50/50 rounded-2xl flex flex-col items-center justify-center cursor-pointer transition-all duration-200 group gap-4 py-8"
+            title="Expand Node Inspector Sidebar"
+          >
+            <div className="p-2 bg-white border-2 border-gray-900 rounded-xl shadow-[2px_2px_0px_0px_rgba(0,0,0,1)] text-[#0003a4] group-hover:scale-105 transition-transform flex items-center justify-center">
+              <ChevronLeft size={13} strokeWidth={3} />
+            </div>
+            <span className="[writing-mode:vertical-lr] text-[10px] font-black uppercase tracking-widest text-gray-400 group-hover:text-indigo-700 transition-colors select-none">
+              Node Inspector
+            </span>
+          </div>
+        ) : (
+          <div className="col-span-3 row-span-6 rounded-2xl flex flex-col overflow-hidden shadow-[4px_4px_0px_0px_rgba(0,0,0,1)] transition-all duration-300">
+            <Inspector />
+          </div>
+        )}
       </main>
 
       {/* Full-Screen Prototype UI */}

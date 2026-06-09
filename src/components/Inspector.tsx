@@ -15,6 +15,7 @@ import {
   Globe,
   GitBranch,
   ChevronDown,
+  ChevronRight,
   Check
 } from 'lucide-react';
 import { cn } from '../lib/utils';
@@ -496,7 +497,8 @@ const Inspector = () => {
     deleteEdge,
     workflowName,
     workflowDoc,
-    updateWorkflowMetadata
+    updateWorkflowMetadata,
+    setRightCollapsed
   } = useStore();
 
   const [openDropdownEdgeId, setOpenDropdownEdgeId] = React.useState<string | null>(null);
@@ -769,13 +771,25 @@ const Inspector = () => {
               <p className="text-[9px] text-amber-700 font-black uppercase tracking-widest -mt-0.5">Edit Connection & Flow</p>
             </div>
           </div>
-          <button 
-            onClick={() => deleteEdge(selectedEdge.id)}
-            className="p-2 hover:bg-red-50 text-gray-400 hover:text-red-500 rounded-lg transition-colors border border-transparent hover:border-red-100 cursor-pointer"
-            title="Delete Connection"
-          >
-            <Trash2 size={16} />
-          </button>
+          <div className="flex items-center gap-1.5">
+            {setRightCollapsed && (
+              <button
+                type="button"
+                onClick={() => setRightCollapsed(true)}
+                className="p-1.5 hover:bg-amber-100/50 text-gray-500 hover:text-amber-800 rounded-lg transition-colors border border-amber-200 cursor-pointer flex items-center justify-center bg-white"
+                title="Collapse Panel"
+              >
+                <ChevronRight size={13} className="stroke-[3]" />
+              </button>
+            )}
+            <button 
+              onClick={() => deleteEdge(selectedEdge.id)}
+              className="p-2 hover:bg-red-50 text-gray-400 hover:text-red-500 rounded-lg transition-colors border border-transparent hover:border-red-100 cursor-pointer"
+              title="Delete Connection"
+            >
+              <Trash2 size={16} />
+            </button>
+          </div>
         </div>
 
         {/* Content area */}
@@ -948,12 +962,24 @@ const Inspector = () => {
     return (
       <div className="w-full bg-white border-2 border-gray-900 rounded-2xl flex flex-col h-full shadow-2xl z-10 overflow-hidden">
         {/* Header */}
-        <div className="p-5 border-b-2 border-gray-900 bg-blue-50/50 flex items-center gap-2 shrink-0">
-          <Globe size={16} className="text-[#0003a4] animate-pulse" />
-          <div>
-            <h3 className="text-sm font-black uppercase tracking-widest text-slate-900">Workflow Inspector</h3>
-            <p className="text-[9px] text-[#0003a4] font-black uppercase tracking-widest -mt-0.5">Architecture & Global State</p>
+        <div className="p-5 border-b-2 border-gray-900 bg-blue-50/50 flex items-center justify-between shrink-0">
+          <div className="flex items-center gap-2">
+            <Globe size={16} className="text-[#0003a4] animate-pulse" />
+            <div>
+              <h3 className="text-sm font-black uppercase tracking-widest text-slate-900">Workflow Inspector</h3>
+              <p className="text-[9px] text-[#0003a4] font-black uppercase tracking-widest -mt-0.5">Architecture & Global State</p>
+            </div>
           </div>
+          {setRightCollapsed && (
+            <button
+              type="button"
+              onClick={() => setRightCollapsed(true)}
+              className="p-1.5 hover:bg-blue-100/50 text-gray-500 hover:text-blue-700 rounded-lg transition-colors border border-blue-200 cursor-pointer flex items-center justify-center bg-white"
+              title="Collapse Panel"
+            >
+              <ChevronRight size={13} className="stroke-[3]" />
+            </button>
+          )}
         </div>
 
         {/* Workflow Overview & Global state */}
@@ -1107,12 +1133,25 @@ const Inspector = () => {
           <Settings2 size={16} className="text-blue-900" />
           <h3 className="text-sm font-black uppercase tracking-widest text-blue-900">Node Inspector</h3>
         </div>
-        <button 
-          onClick={handleDelete}
-          className="p-2 hover:bg-red-50 text-gray-400 hover:text-red-500 rounded-lg transition-colors border border-transparent hover:border-red-100"
-        >
-          <Trash2 size={16} />
-        </button>
+        <div className="flex items-center gap-1.5">
+          {setRightCollapsed && (
+            <button
+              type="button"
+              onClick={() => setRightCollapsed(true)}
+              className="p-1.5 hover:bg-blue-100/50 text-gray-500 hover:text-blue-700 rounded-lg transition-colors border border-gray-200 cursor-pointer flex items-center justify-center bg-white"
+              title="Collapse Panel"
+            >
+              <ChevronRight size={13} className="stroke-[3]" />
+            </button>
+          )}
+          <button 
+            onClick={handleDelete}
+            className="p-2 hover:bg-red-50 text-gray-400 hover:text-red-500 rounded-lg transition-colors border border-transparent hover:border-red-100 cursor-pointer"
+            title="Delete Component"
+          >
+            <Trash2 size={16} />
+          </button>
+        </div>
       </div>
 
       <div className="p-6 space-y-8 flex-1 overflow-y-auto">

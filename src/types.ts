@@ -76,6 +76,10 @@ export interface AppState {
   activePreviewNodeId: string | null;
   globalVariables: DataField[];
   simulationPayload: Record<string, string>;
+  leftCollapsed?: boolean;
+  rightCollapsed?: boolean;
+  setLeftCollapsed?: (collapsed: boolean) => void;
+  setRightCollapsed?: (collapsed: boolean) => void;
   
   onNodesChange: (changes: any) => void;
   onEdgesChange: (changes: any) => void;

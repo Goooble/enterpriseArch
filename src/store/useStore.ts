@@ -125,6 +125,11 @@ export const useStore = create<AppState>((set, get) => ({
   customBlueprints: getSavedCustomBlueprints(),
   workflowName: 'Municipal Permit Approval Workflow',
   workflowDoc: 'The goal of this digital service is to allow citizens to apply for municipal permits online. Outgoing routing filters authorize, validate, and secure the applicant lifecycle.',
+  leftCollapsed: false,
+  rightCollapsed: false,
+
+  setLeftCollapsed: (collapsed: boolean) => set({ leftCollapsed: collapsed }),
+  setRightCollapsed: (collapsed: boolean) => set({ rightCollapsed: collapsed }),
 
   setGlobalEdgeType: (type: 'bezier' | 'smoothstep' | 'straight' | 'step') => {
     set({
