@@ -1,0 +1,8 @@
+{
+  "name": "GovFlow",
+  "description": "Architectural prototyping tool for public service flows with runtime simulation and pattern reuse.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}
