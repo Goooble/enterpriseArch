@@ -16,7 +16,9 @@ import {
   ChevronLeft,
   Folder,
   FolderOpen,
-  Tag
+  Tag,
+  CreditCard,
+  Lock
 } from 'lucide-react';
 import { NodeType, Pattern } from '../types';
 import { cn } from '../lib/utils';
@@ -27,6 +29,8 @@ import { patterns } from '../patterns';
 const blueprintNodes: { type: NodeType; label: string; icon: any; color: string }[] = [
   { type: 'page', label: 'Screen/Page', icon: Layout, color: 'text-blue-600' },
   { type: 'form', label: 'Form Input', icon: FileText, color: 'text-indigo-600' },
+  { type: 'auth', label: 'Identity Auth', icon: Lock, color: 'text-[#0003a4]' },
+  { type: 'payment', label: 'Secure Payment', icon: CreditCard, color: 'text-rose-600' },
   { type: 'api', label: 'API Gateway', icon: Globe, color: 'text-emerald-600' },
   { type: 'decision', label: 'Logic/Route', icon: GitBranch, color: 'text-amber-600' },
   { type: 'notification', label: 'SMS/Email', icon: Bell, color: 'text-purple-600' },

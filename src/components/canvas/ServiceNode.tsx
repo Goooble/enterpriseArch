@@ -9,7 +9,8 @@ import {
   GitBranch, 
   Layout, 
   CheckCircle2, 
-  AlertCircle 
+  AlertCircle,
+  CreditCard
 } from 'lucide-react';
 import { useStore } from '../../store/useStore';
 import { AppNode } from '../../types';
@@ -19,6 +20,7 @@ const iconMap = {
   page: Layout,
   form: FileText,
   auth: Lock,
+  payment: CreditCard,
   api: Globe,
   decision: GitBranch,
   database: Database,
@@ -29,7 +31,8 @@ const iconMap = {
 const colorMap = {
   page: 'border-blue-500 bg-blue-50',
   form: 'border-indigo-500 bg-indigo-50',
-  auth: 'border-red-500 bg-red-50',
+  auth: 'border-gray-500 bg-gray-50',
+  payment: 'border-rose-500 bg-rose-50',
   api: 'border-emerald-500 bg-emerald-50',
   decision: 'border-amber-500 bg-amber-50',
   database: 'border-slate-500 bg-slate-50',

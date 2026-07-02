@@ -23,7 +23,9 @@ import {
   Key,
   Bell,
   Mail,
-  MessageSquare
+  MessageSquare,
+  CreditCard,
+  Lock
 } from 'lucide-react';
 import { cn } from '../../lib/utils';
 
@@ -157,7 +159,7 @@ const PrototypeViewer = () => {
 
       // Cache last user facing node so that background processes (APIs, Database, Decisions, Notifications) 
       // can run dynamically on top of the last rendered user screen instead of showing a blank screen.
-      if (['page', 'form', 'auth'].includes(activeNode.data.type)) {
+      if (['page', 'form', 'auth', 'payment'].includes(activeNode.data.type)) {
         setLastUserFacingNode(activeNode);
       }
     }
@@ -256,7 +258,7 @@ const PrototypeViewer = () => {
   useEffect(() => {
     if (!isPreviewing || !activeNode) return;
 
-    const isBackgroundNode = !['page', 'form', 'auth'].includes(activeNode.data.type);
+    const isBackgroundNode = !['page', 'form', 'auth', 'payment'].includes(activeNode.data.type);
     
     if (isBackgroundNode) {
       setIsLoading(true);
@@ -388,9 +390,38 @@ const PrototypeViewer = () => {
     setError(null);
 
     // Parse form and output payloads and replace the store's simulation payload entirely
-    if (activeNode && ['form', 'page', 'auth'].includes(activeNode.data.type)) {
+    if (activeNode && ['form', 'page', 'auth', 'payment'].includes(activeNode.data.type)) {
       const validationPayload: Record<string, string> = {};
       
+      if (activeNode.data.type === 'payment') {
+        const requiredFields = ['card_name', 'card_number', 'card_expiry', 'card_cvv'];
+        let hasError = false;
+        for (const k of requiredFields) {
+          if (!formInputs[k]) {
+            setError(`Required payment field missing. Please fill out all secure card details.`);
+            hasError = true;
+            break;
+          }
+        }
+        if (hasError) {
+          setIsLoading(false);
+          return;
+        }
+
+        const amount = parseFloat(activeNode.data.config?.chargeAmount || '100');
+        const limit = parseFloat(activeNode.data.config?.maxTransactionLimit || '10000');
+        if (amount > limit) {
+          setError(`Transaction rejected! The amount ($${amount.toFixed(2)}) exceeds the maximum configured limit of $${limit.toFixed(2)}.`);
+          setIsLoading(false);
+          return;
+        }
+
+        validationPayload['transaction_status'] = 'SETTLED';
+        validationPayload['transaction_id'] = `govpay_txn_${Math.random().toString(36).substr(2, 9).toUpperCase()}`;
+        validationPayload['authorized_amount'] = amount.toString();
+        validationPayload['cardholder_name'] = formInputs['card_name'];
+      }
+
       if (activeNode.data.type === 'form') {
         const fields = activeNode.data.formFields || [];
         let hasError = false;
@@ -585,7 +616,7 @@ const PrototypeViewer = () => {
               ) : (
                 <div className="space-y-8 flex-1 flex flex-col">
                   {/* Dynamic Header */}
-                  {['page', 'form', 'auth'].includes(activeNode.data.type) ? (
+                  {['page', 'form', 'auth', 'payment'].includes(activeNode.data.type) ? (
                     <div>
                       <span className="text-[10px] font-black uppercase text-[#0003a4] bg-blue-100 px-3 py-1.5 rounded-full tracking-wider">
                         Active Screen: {activeNode.data.type}
@@ -781,13 +812,166 @@ const PrototypeViewer = () => {
                     </div>
                   )}
 
+                  {activeNode.data.type === 'payment' && (
+                    <div className="p-10 bg-white border-4 border-gray-950 rounded-[2rem] shadow-[8px_8px_0px_0px_rgba(0,0,0,1)] space-y-6 flex-1 flex flex-col justify-between">
+                      <div className="space-y-6 flex-1">
+                        <div className="border-b border-gray-100 pb-4">
+                          <p className="text-xs font-bold text-rose-600 uppercase tracking-widest flex items-center gap-1.5 leading-none">
+                            <CreditCard size={14} className="stroke-[2.5]" /> Secure Government Payment Gateway
+                          </p>
+                          <p className="text-gray-400 font-bold text-xs mt-1.5">
+                            Gateway: <span className="text-gray-800 font-black">{activeNode.data.config?.paymentGateway || 'Stripe GovPay'}</span> | 
+                            Timeout SLA: <span className="text-gray-800 font-black">{activeNode.data.config?.timeoutLimit || 15000}ms</span>
+                          </p>
+                        </div>
+
+                        <div className="bg-slate-50 border-2 border-gray-950 rounded-2xl p-5 space-y-2">
+                          <div className="flex justify-between text-xs text-gray-400 font-bold uppercase tracking-wider">
+                            <span>Base Amount</span>
+                            <span>Transaction Surcharge</span>
+                          </div>
+                          <div className="flex justify-between items-baseline">
+                            <span className="text-3xl font-black text-gray-950">
+                              {activeNode.data.config?.currency === 'EUR' ? '€' : activeNode.data.config?.currency === 'GBP' ? '£' : activeNode.data.config?.currency === 'CAD' ? 'C$' : '$'}
+                              {parseFloat(activeNode.data.config?.chargeAmount || '100.00').toFixed(2)}
+                            </span>
+                            <span className="text-xs font-mono font-black text-rose-600">
+                              +{activeNode.data.config?.surchargeType === 'percent' 
+                                ? `${activeNode.data.config?.surchargeRate || 2.5}%` 
+                                : activeNode.data.config?.surchargeType === 'flat' 
+                                  ? `${activeNode.data.config?.currency === 'EUR' ? '€' : activeNode.data.config?.currency === 'GBP' ? '£' : activeNode.data.config?.currency === 'CAD' ? 'C$' : '$'}${parseFloat(activeNode.data.config?.surchargeRate || '2.50').toFixed(2)}`
+                                  : 'No fee'
+                              }
+                            </span>
+                          </div>
+                          <div className="pt-2.5 border-t border-dashed border-gray-200 flex justify-between items-center text-xs font-black uppercase text-gray-900 tracking-wide">
+                            <span>Total Authorized Charge:</span>
+                            <span className="text-lg text-emerald-600">
+                              {activeNode.data.config?.currency === 'EUR' ? '€' : activeNode.data.config?.currency === 'GBP' ? '£' : activeNode.data.config?.currency === 'CAD' ? 'C$' : '$'}
+                              {(
+                                parseFloat(activeNode.data.config?.chargeAmount || '100.00') + 
+                                (activeNode.data.config?.surchargeType === 'percent'
+                                  ? parseFloat(activeNode.data.config?.chargeAmount || '100.00') * (parseFloat(activeNode.data.config?.surchargeRate || '2.5') / 100)
+                                  : activeNode.data.config?.surchargeType === 'flat'
+                                    ? parseFloat(activeNode.data.config?.surchargeRate || '2.50')
+                                    : 0
+                                )
+                              ).toFixed(2)}
+                            </span>
+                          </div>
+                        </div>
+
+                        <div className="grid grid-cols-1 gap-4">
+                          <div className="space-y-1">
+                            <label className="text-[10px] font-black uppercase text-gray-500 tracking-wider">Cardholder Full Name</label>
+                            <input 
+                              type="text" 
+                              placeholder="e.g. Martha G. Washington"
+                              className="w-full h-12 bg-white border-2 border-gray-950 rounded-xl px-4 outline-none focus:ring-4 focus:ring-rose-100 font-bold text-sm"
+                              value={formInputs['card_name'] || ''}
+                              onChange={(e) => setFormInputs(prev => ({ ...prev, 'card_name': e.target.value }))}
+                              required
+                            />
+                          </div>
+
+                          <div className="space-y-1">
+                            <label className="text-[10px] font-black uppercase text-gray-500 tracking-wider">Credit Card Number</label>
+                            <div className="relative">
+                              <input 
+                                type="text" 
+                                placeholder="4111 2222 3333 4444"
+                                maxLength={19}
+                                className="w-full h-12 bg-white border-2 border-gray-950 rounded-xl px-4 outline-none focus:ring-4 focus:ring-rose-100 font-mono font-bold text-sm"
+                                value={formInputs['card_number'] || ''}
+                                onChange={(e) => {
+                                  const val = e.target.value.replace(/\D/g, '');
+                                  const matches = val.match(/\d{1,4}/g);
+                                  const formatted = matches ? matches.join(' ') : val;
+                                  setFormInputs(prev => ({ ...prev, 'card_number': formatted }));
+                                }}
+                                required
+                              />
+                              <span className="absolute right-3 top-3.5 text-[9px] bg-slate-100 px-2 py-0.5 rounded font-black text-slate-400 font-mono uppercase font-semibold">Secure</span>
+                            </div>
+                          </div>
+
+                          <div className="grid grid-cols-2 gap-4">
+                            <div className="space-y-1">
+                              <label className="text-[10px] font-black uppercase text-gray-500 tracking-wider">Expiration Date</label>
+                              <input 
+                                type="text" 
+                                placeholder="MM/YY"
+                                maxLength={5}
+                                className="w-full h-12 bg-white border-2 border-gray-950 rounded-xl px-4 outline-none focus:ring-4 focus:ring-rose-100 font-mono font-bold text-sm"
+                                value={formInputs['card_expiry'] || ''}
+                                onChange={(e) => {
+                                  let val = e.target.value.replace(/\D/g, '');
+                                  if (val.length > 2) {
+                                    val = val.substring(0, 2) + '/' + val.substring(2, 4);
+                                  }
+                                  setFormInputs(prev => ({ ...prev, 'card_expiry': val }));
+                                }}
+                                required
+                              />
+                            </div>
+                            <div className="space-y-1">
+                              <label className="text-[10px] font-black uppercase text-gray-500 tracking-wider">Security CVV</label>
+                              <input 
+                                type="password" 
+                                placeholder="•••"
+                                maxLength={4}
+                                className="w-full h-12 bg-white border-2 border-gray-950 rounded-xl px-4 outline-none focus:ring-4 focus:ring-rose-100 font-mono font-bold text-sm animate-none"
+                                value={formInputs['card_cvv'] || ''}
+                                onChange={(e) => setFormInputs(prev => ({ ...prev, 'card_cvv': e.target.value.replace(/\D/g, '') }))}
+                                required
+                              />
+                            </div>
+                          </div>
+
+                          {activeNode.data.config?.idempotencyRequired !== false && (
+                            <div className="flex items-center gap-2 text-[9px] font-bold text-emerald-800 bg-emerald-50 px-3 py-2 rounded-lg border border-emerald-250 leading-none">
+                              <ShieldCheck size={12} className="stroke-[3] shrink-0" />
+                              <span>DUPLICATE CHARGE PROTECTION ACTIVE (Idempotency Key headers enforced)</span>
+                            </div>
+                          )}
+                        </div>
+                      </div>
+
+                      <div className="pt-4 border-t border-gray-100 flex justify-between items-center shrink-0">
+                        <div className="text-[9px] font-black uppercase text-gray-400 font-mono flex items-center gap-1 select-none">
+                          <Lock size={10} className="text-gray-400" /> PCI-DSS compliance certified
+                        </div>
+                        <button
+                          disabled={isLoading}
+                          onClick={handleAction}
+                          className={cn(
+                            "group px-8 h-12 bg-rose-600 hover:bg-rose-700 text-white rounded-xl border-2 border-gray-950 font-black text-xs uppercase tracking-widest flex items-center gap-2 transition-all cursor-pointer",
+                            "shadow-[3px_3px_0px_0px_rgba(0,0,0,1)] hover:-translate-y-0.5 active:translate-y-0 active:shadow-none disabled:opacity-50"
+                          )}
+                        >
+                          {isLoading ? (
+                            <>
+                              <Loader2 className="animate-spin" size={14} />
+                              AUTHORIZING...
+                            </>
+                          ) : (
+                            <>
+                              Complete Payment
+                              <Check size={14} className="stroke-[3]" />
+                            </>
+                          )}
+                        </button>
+                      </div>
+                    </div>
+                  )}
+
 
 
                   {/* BACKGROUND OPERATIONS (api, database, decision, notification): If rendering a background operation, 
                       keep the previous visual frontend screen page on screen as background "Displays as usual", 
                       but show a sleek HUD indicator panel at the top explaining processing state. 
                       If no last screen, show a neat technical dashboard. */}
-                  {!['auth', 'page', 'form'].includes(activeNode.data.type) && (
+                  {!['auth', 'page', 'form', 'payment'].includes(activeNode.data.type) && (
                     <div className="flex-grow flex flex-col justify-start relative min-h-[500px]">
                       {lastUserFacingNode ? (
                         <div className="flex-grow flex flex-col space-y-8 opacity-55 blur-[0.5px] pointer-events-none select-none">

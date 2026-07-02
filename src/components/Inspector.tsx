@@ -16,7 +16,9 @@ import {
   GitBranch,
   ChevronDown,
   ChevronRight,
-  Check
+  Check,
+  CreditCard,
+  ShieldCheck
 } from 'lucide-react';
 import { cn } from '../lib/utils';
 import { DataField, ContentBlock, FormField } from '../types';
@@ -1626,6 +1628,164 @@ const Inspector = () => {
               onRemove={removeField}
               onUpdate={updateField}
             />
+          </div>
+        )}
+
+        {/* Payment Specific Configuration */}
+        {selectedNode.data.type === 'payment' && (
+          <div className="pt-6 border-t border-gray-150 space-y-6">
+            <div className="flex items-center gap-2">
+              <CreditCard size={14} className="text-rose-600 shrink-0" />
+              <h4 className="text-[11px] font-black text-gray-900 uppercase tracking-widest">Secure Payment Node</h4>
+            </div>
+
+            <div className="bg-rose-50/20 p-4 border-2 border-gray-950 rounded-2xl shadow-[2px_2px_0px_0px_rgba(0,0,0,1)] space-y-4">
+              {/* Payment Gateway Provider Selector */}
+              <div>
+                <label className="block text-[8px] font-black uppercase tracking-wider text-gray-400 mb-1">Gateway Provider</label>
+                <select
+                  value={selectedNode.data.config?.paymentGateway || 'Stripe GovPay'}
+                  onChange={(e) => updateNodeData(selectedNode.id, {
+                    config: { ...(selectedNode.data.config || {}), paymentGateway: e.target.value }
+                  })}
+                  className="w-full text-xs font-bold p-2.5 border-2 border-gray-950 rounded-xl bg-white focus:border-[#0003a4] outline-none transition-all cursor-pointer"
+                >
+                  <option value="Stripe GovPay">Stripe GovPay Integration</option>
+                  <option value="GovPay Public Portal">GovPay Public Portal</option>
+                  <option value="FedPay Automated">FedPay Automated Express</option>
+                  <option value="PayPal Standard">PayPal Merchant Gateway</option>
+                </select>
+              </div>
+
+              {/* Charge Amount and Currency */}
+              <div className="grid grid-cols-2 gap-3">
+                <div>
+                  <label className="block text-[8px] font-black uppercase tracking-wider text-gray-400 mb-1">Base Amount</label>
+                  <input
+                    type="text"
+                    value={selectedNode.data.config?.chargeAmount || '100.00'}
+                    onChange={(e) => {
+                      const val = e.target.value.replace(/[^0-9.]/g, '');
+                      updateNodeData(selectedNode.id, {
+                        config: { ...(selectedNode.data.config || {}), chargeAmount: val }
+                      });
+                    }}
+                    className="w-full text-xs font-bold p-2.5 border-2 border-gray-950 rounded-xl bg-white focus:border-[#0003a4] outline-none transition-all"
+                    placeholder="e.g. 100.00"
+                  />
+                </div>
+                <div>
+                  <label className="block text-[8px] font-black uppercase tracking-wider text-gray-400 mb-1">Currency</label>
+                  <select
+                    value={selectedNode.data.config?.currency || 'USD'}
+                    onChange={(e) => updateNodeData(selectedNode.id, {
+                      config: { ...(selectedNode.data.config || {}), currency: e.target.value }
+                    })}
+                    className="w-full text-xs font-bold p-2.5 border-2 border-gray-950 rounded-xl bg-white focus:border-[#0003a4] outline-none transition-all cursor-pointer"
+                  >
+                    <option value="USD">USD ($)</option>
+                    <option value="EUR">EUR (€)</option>
+                    <option value="GBP">GBP (£)</option>
+                    <option value="CAD">CAD (C$)</option>
+                  </select>
+                </div>
+              </div>
+
+              {/* Surcharge Type and Rate */}
+              <div className="grid grid-cols-2 gap-3">
+                <div>
+                  <label className="block text-[8px] font-black uppercase tracking-wider text-gray-400 mb-1">Surcharge Fee</label>
+                  <select
+                    value={selectedNode.data.config?.surchargeType || 'percent'}
+                    onChange={(e) => updateNodeData(selectedNode.id, {
+                      config: { ...(selectedNode.data.config || {}), surchargeType: e.target.value }
+                    })}
+                    className="w-full text-xs font-bold p-2.5 border-2 border-gray-950 rounded-xl bg-white focus:border-[#0003a4] outline-none transition-all cursor-pointer"
+                  >
+                    <option value="percent">Percentage (%)</option>
+                    <option value="flat">Flat Surcharge</option>
+                    <option value="none">No Surcharge</option>
+                  </select>
+                </div>
+                <div>
+                  <label className="block text-[8px] font-black uppercase tracking-wider text-gray-400 mb-1">Surcharge Cost</label>
+                  <input
+                    type="text"
+                    disabled={selectedNode.data.config?.surchargeType === 'none'}
+                    value={selectedNode.data.config?.surchargeRate || '2.5'}
+                    onChange={(e) => {
+                      const val = e.target.value.replace(/[^0-9.]/g, '');
+                      updateNodeData(selectedNode.id, {
+                        config: { ...(selectedNode.data.config || {}), surchargeRate: val }
+                      });
+                    }}
+                    className="w-full text-xs font-bold p-2.5 border-2 border-gray-950 rounded-xl bg-white disabled:bg-gray-100 disabled:text-gray-400 focus:border-[#0003a4] outline-none transition-all"
+                    placeholder="e.g. 2.5"
+                  />
+                </div>
+              </div>
+
+              {/* Max Transaction Limit */}
+              <div>
+                <label className="block text-[8px] font-black uppercase tracking-wider text-gray-400 mb-1">Max Transaction Limit Cap</label>
+                <input
+                  type="text"
+                  value={selectedNode.data.config?.maxTransactionLimit || '10000.00'}
+                  onChange={(e) => {
+                    const val = e.target.value.replace(/[^0-9.]/g, '');
+                    updateNodeData(selectedNode.id, {
+                      config: { ...(selectedNode.data.config || {}), maxTransactionLimit: val }
+                    });
+                  }}
+                  className="w-full text-xs font-bold p-2.5 border-2 border-gray-950 rounded-xl bg-white focus:border-[#0003a4] outline-none transition-all"
+                  placeholder="e.g. 10000.00"
+                />
+              </div>
+
+              {/* Gateway SLA Timeout & Max Retries */}
+              <div className="grid grid-cols-2 gap-3">
+                <div>
+                  <label className="block text-[8px] font-black uppercase tracking-wider text-gray-400 mb-1">Gateway SLA (ms)</label>
+                  <input
+                    type="number"
+                    value={selectedNode.data.config?.timeoutLimit ?? 15000}
+                    onChange={(e) => updateNodeData(selectedNode.id, {
+                      config: { ...(selectedNode.data.config || {}), timeoutLimit: parseInt(e.target.value) || 15000 }
+                    })}
+                    className="w-full text-xs font-bold p-2.5 border-2 border-gray-950 rounded-xl bg-white focus:border-[#0003a4] outline-none transition-all"
+                  />
+                </div>
+                <div>
+                  <label className="block text-[8px] font-black uppercase tracking-wider text-gray-400 mb-1">Auto Retries Limit</label>
+                  <input
+                    type="number"
+                    value={selectedNode.data.config?.maxRetries ?? 3}
+                    onChange={(e) => updateNodeData(selectedNode.id, {
+                      config: { ...(selectedNode.data.config || {}), maxRetries: parseInt(e.target.value) || 0 }
+                    })}
+                    className="w-full text-xs font-bold p-2.5 border-2 border-gray-950 rounded-xl bg-white focus:border-[#0003a4] outline-none transition-all"
+                  />
+                </div>
+              </div>
+
+              {/* Idempotency Safe Lock Checkbox */}
+              <label className="flex items-start gap-2.5 cursor-pointer select-none">
+                <input
+                  type="checkbox"
+                  checked={selectedNode.data.config?.idempotencyRequired !== false}
+                  onChange={(e) => updateNodeData(selectedNode.id, {
+                    config: { ...(selectedNode.data.config || {}), idempotencyRequired: e.target.checked }
+                  })}
+                  className="w-4 h-4 rounded text-rose-600 border-gray-900 focus:ring-0 mt-0.5"
+                />
+                <div className="flex flex-col">
+                  <span className="text-[10px] font-black uppercase text-gray-800 tracking-wider">idempotency protect</span>
+                  <span className="text-[8px] font-bold text-gray-405 leading-snug">
+                    Verifies hash headers to prevent accidental duplicate transaction submissions.
+                  </span>
+                </div>
+              </label>
+            </div>
           </div>
         )}
 

@@ -204,11 +204,22 @@ export const useStore = create<AppState>((set, get) => ({
       type,
       position,
       data: {
-        label: `New ${type}`,
+        label: type === 'payment' ? 'GovPay Secure Terminal' : `New ${type}`,
         type,
-        latency: 0,
-        failRate: 0,
+        latency: type === 'payment' ? 800 : 0,
+        failRate: type === 'payment' ? 0.05 : 0,
         requiresAuth: false,
+        config: type === 'payment' ? {
+          paymentGateway: 'Stripe GovPay',
+          currency: 'USD',
+          chargeAmount: '100.00',
+          surchargeType: 'percent',
+          surchargeRate: '2.5',
+          idempotencyRequired: true,
+          timeoutLimit: 15000,
+          maxRetries: 3,
+          maxTransactionLimit: '10000.00'
+        } : {},
         requestFields: type === 'api' ? [
           { id: Math.random().toString(36).substr(2, 9), key: 'citizen_id', value: 'string', inRequest: true },
           { id: Math.random().toString(36).substr(2, 9), key: 'timestamp', value: 'string', inRequest: true }

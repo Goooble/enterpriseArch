@@ -4,6 +4,7 @@ export type NodeType =
   | 'page' 
   | 'form' 
   | 'auth' 
+  | 'payment' 
   | 'api' 
   | 'decision' 
   | 'database' 
